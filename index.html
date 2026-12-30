@@ -1,0 +1,2425 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>FOM — Famille Oster Ménage</title>
+
+  <!-- Balises PWA pour installation plein écran iPhone & Android -->
+  <meta name="theme-color" content="#0B0F17" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FOM" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="description" content="FOM — Famille Oster Ménage : gestion simple, privée et synchronisée des tâches ménagères familiales." />
+
+  <style>
+    :root {
+      --bg: #0B0F17;
+      --bg-end: #0E1420;
+      --card: #121926;
+      --card-elev: #172033;
+      --border: #263248;
+      --border-strong: #334361;
+
+      --text: #F1F5F9;
+      --text-sec: #94A3B8;
+      --text-dim: #64748B;
+
+      /* Accent principal : Bleu ciel exact */
+      --accent: #93C5FD;
+      --accent-bright: #BFDBFE;
+      --accent-ink: #0B1220;
+      --accent-soft: rgba(147, 197, 253, 0.14);
+
+      /* Couleurs sémantiques */
+      --success: #34D399;
+      --success-soft: rgba(52, 211, 153, 0.14);
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --amber: #FBBF24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --indigo: #A5B4FC;
+      --indigo-soft: rgba(165, 180, 252, 0.14);
+
+      --radius: 20px;
+      --radius-sm: 13px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: #070A10;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14.5px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Conteneur centré mobile-first */
+    .app-shell {
+      max-width: 560px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: linear-gradient(180deg, var(--bg) 0%, var(--bg-end) 100%);
+      padding: calc(14px + var(--safe-top)) 15px calc(98px + var(--safe-bottom));
+      position: relative;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.72);
+      border-left: 1px solid rgba(255, 255, 255, 0.04);
+      border-right: 1px solid rgba(255, 255, 255, 0.04);
+    }
+    @media (max-width: 560px) {
+      .app-shell { border: none; box-shadow: none; }
+    }
+
+    /* En-tête */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .profile-trigger {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 4px 6px 4px 0;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      min-width: 0;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .avatar-sm { width: 26px; height: 26px; font-size: 10.5px; }
+    .avatar-lg { width: 46px; height: 46px; font-size: 15px; }
+    .greeting-row { display: flex; align-items: center; gap: 6px; }
+    .greeting {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .subdate { font-size: 11.5px; color: var(--text-sec); text-transform: capitalize; }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn.spinning { animation: spin 0.9s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .season-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .season-btn:active { transform: scale(0.96); }
+
+    .sync-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 0 2px;
+    }
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-sec);
+    }
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-dim);
+    }
+    .sync-dot.ok { background: var(--success); box-shadow: 0 0 8px rgba(52, 211, 153, 0.7); }
+    .sync-dot.busy { background: var(--amber); }
+    .sync-dot.err { background: var(--danger); }
+
+    /* Vues */
+    .view { display: none; animation: viewIn 0.18s ease; }
+    .view.active { display: block; }
+    @keyframes viewIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cartes */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+    .hero {
+      background: linear-gradient(145deg, #172338 0%, #101827 100%);
+      border: 1px solid rgba(147, 197, 253, 0.3);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 12px;
+    }
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .hero-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    .hero-status-line { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; margin: 2px 0 4px; }
+    .hero-sub { font-size: 13px; color: var(--text-sec); margin-bottom: 15px; }
+    .hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+
+    /* KPI 3 colonnes */
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 8px;
+      text-align: center;
+    }
+    .kpi-val { font-size: 19px; font-weight: 800; color: var(--text); }
+    .kpi-lbl { font-size: 11px; font-weight: 600; color: var(--text-sec); margin-top: 2px; }
+
+    /* Titres de section */
+    .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 15px 0 8px; }
+    .sec-title { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+    .sec-link {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    /* Boutons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); }
+    .btn-primary:hover { background: var(--accent-bright); }
+    .btn-elev { background: var(--card-elev); border-color: var(--border-strong); color: var(--text); }
+    .btn-ghost { background: rgba(255, 255, 255, 0.05); border-color: var(--border); color: var(--text); }
+    .btn-success { background: var(--success-soft); border-color: rgba(52, 211, 153, 0.35); color: var(--success); }
+    .btn-danger { background: var(--danger-soft); border-color: rgba(248, 113, 113, 0.25); color: var(--danger); }
+    .btn-amber { background: var(--amber-soft); border-color: rgba(251, 191, 36, 0.35); color: var(--amber); }
+    .btn-sm { padding: 7px 12px; font-size: 12px; }
+    .btn-xs { padding: 5px 10px; font-size: 11.5px; }
+    .btn-block { width: 100%; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .b-accent { background: var(--accent-soft); color: var(--accent); }
+    .b-success { background: var(--success-soft); color: var(--success); }
+    .b-amber { background: var(--amber-soft); color: var(--amber); }
+    .b-danger { background: var(--danger-soft); color: var(--danger); }
+    .b-indigo { background: var(--indigo-soft); color: var(--indigo); }
+    .b-muted { background: rgba(255, 255, 255, 0.07); color: var(--text-sec); }
+
+    /* Lignes statut famille */
+    .member-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .member-status-row:last-child { border-bottom: none; padding-bottom: 2px; }
+
+    /* Cartes de tâches */
+    .task-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+    .task-card.is-prio {
+      border-color: rgba(251, 191, 36, 0.42);
+      background: linear-gradient(120deg, rgba(251, 191, 36, 0.06) 0%, var(--card) 58%);
+    }
+    .task-card.is-done { opacity: 0.68; }
+    .task-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .task-title { font-size: 14.5px; font-weight: 700; margin: 6px 0 2px; color: var(--text); }
+    .task-note { font-size: 12px; color: var(--text-sec); margin-top: 2px; }
+    .task-badges { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: 12px; color: var(--text-sec); margin-top: 5px; }
+    .stars { color: var(--amber); letter-spacing: 0.5px; font-weight: 700; }
+    .task-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Recherche & filtres */
+    .page-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .page-title { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .search-input {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 15px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .pills::-webkit-scrollbar { display: none; }
+    .pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .pill.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+    /* Segmented control */
+    .seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      margin-bottom: 12px;
+    }
+    .seg.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-sec);
+      border-radius: 999px;
+      padding: 8px 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .seg-btn.active { background: var(--card-elev); color: var(--text); }
+
+    /* Podium & Graphique */
+    .podium { display: grid; grid-template-columns: 1fr 1.14fr 1fr; gap: 8px; align-items: end; margin-bottom: 12px; }
+    .pod {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 6px;
+      text-align: center;
+    }
+    .pod.first {
+      background: linear-gradient(180deg, #1A2842 0%, var(--card) 100%);
+      border-color: rgba(147, 197, 253, 0.45);
+      padding: 16px 6px;
+    }
+    .pod-rank { font-size: 12px; font-weight: 800; color: var(--accent); margin-bottom: 6px; }
+    .pod-name { font-size: 13px; font-weight: 800; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pod-stars { font-size: 15px; font-weight: 800; color: var(--amber); margin-top: 2px; }
+    .pod-sub { font-size: 10.5px; color: var(--text-sec); margin-top: 2px; }
+
+    .bar-chart { display: flex; align-items: flex-end; justify-content: space-around; gap: 10px; height: 150px; padding: 24px 6px 4px; }
+    .bar-col { flex: 1; max-width: 68px; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .bar-track {
+      flex: 1;
+      width: 100%;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px dashed var(--border);
+      display: flex;
+      align-items: flex-end;
+    }
+    .bar-fill {
+      width: 100%;
+      min-height: 8px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, var(--accent-bright) 0%, var(--accent) 100%);
+      position: relative;
+      transition: height 0.35s ease;
+    }
+    .bar-val {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      color: var(--text);
+    }
+    .bar-name { font-size: 11.5px; font-weight: 700; color: var(--text-sec); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .rk-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .rk-table th { text-align: left; color: var(--text-sec); font-size: 11px; font-weight: 700; padding: 6px 4px; border-bottom: 1px solid var(--border); }
+    .rk-table td { padding: 10px 4px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .rk-table tr:last-child td { border-bottom: none; }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .row:last-child { border-bottom: none; padding-bottom: 2px; }
+
+    /* Formulaires */
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--text-sec); margin-bottom: 5px; }
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); }
+    .textarea { min-height: 62px; resize: vertical; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-wrap .input { padding-right: 44px; }
+    .eye-btn {
+      position: absolute;
+      right: 6px;
+      background: transparent;
+      border: none;
+      color: var(--text-sec);
+      font-size: 15px;
+      cursor: pointer;
+      padding: 6px 8px;
+    }
+
+    .star-picker { display: flex; gap: 6px; }
+    .star-btn {
+      flex: 1;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text-dim);
+      font-size: 19px;
+      cursor: pointer;
+    }
+    .star-btn.on { background: var(--amber-soft); border-color: rgba(251, 191, 36, 0.5); color: var(--amber); }
+
+    .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; }
+    .switch { position: relative; width: 44px; height: 25px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 19px;
+      height: 19px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #F1F5F9;
+      transition: transform 0.15s ease;
+    }
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider.amber { background: var(--amber); }
+    .switch input:checked + .slider::before { transform: translateX(19px); background: var(--accent-ink); }
+
+    /* Accordéon */
+    details.acc {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    details.acc summary {
+      padding: 14px 15px;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    details.acc summary::-webkit-details-marker { display: none; }
+    details.acc summary::after { content: "▾"; color: var(--text-sec); font-size: 13px; transition: transform 0.15s ease; }
+    details.acc[open] summary::after { transform: rotate(180deg); }
+    .acc-body { padding: 0 15px 15px; border-top: 1px solid var(--border); }
+
+    .step {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      margin-top: 8px;
+    }
+    .step-n {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Navigation inférieure fixe */
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(10px + var(--safe-bottom));
+      width: calc(100% - 22px);
+      max-width: 534px;
+      background: rgba(18, 25, 38, 0.95);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 5px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.62);
+      z-index: 40;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-sec);
+      border-radius: 999px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .nav-btn.active { background: var(--accent); color: var(--accent-ink); }
+
+    /* Modale */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.76);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 70;
+    }
+    .backdrop.open { display: flex; }
+    .sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-bottom: none;
+      border-radius: 24px 24px 0 0;
+      padding: 12px 16px calc(24px + var(--safe-bottom));
+      animation: slideUp 0.18s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .sheet-bar { width: 38px; height: 4px; border-radius: 999px; background: var(--border-strong); margin: 0 auto 12px; }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
+    .sheet-title { margin: 0; font-size: 16.5px; font-weight: 800; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(80px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: var(--card-elev);
+      border: 1px solid rgba(147, 197, 253, 0.5);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .empty { text-align: center; color: var(--text-sec); font-size: 13px; padding: 14px 8px; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- EN-TÊTE -->
+    <header class="topbar">
+      <button id="btn-active-member" class="profile-trigger" title="Je suis..."></button>
+      <div class="topbar-right">
+        <button id="btn-refresh" class="icon-btn" title="Actualiser depuis GitHub" aria-label="Actualiser">↻</button>
+        <button id="btn-season" class="season-btn" title="Prévisualiser une saison"></button>
+      </div>
+    </header>
+
+    <div class="sync-bar">
+      <span class="sync-pill"><span id="sync-dot" class="sync-dot"></span><span id="sync-label">Hors-ligne</span></span>
+      <span id="today-key-lbl" style="font-size:11.5px; color:var(--text-dim);" class="tabular"></span>
+    </div>
+
+    <!-- 1. AUJOURD'HUI -->
+    <section id="view-today" class="view active">
+      <div class="hero">
+        <div class="hero-top">
+          <span class="hero-brand">FOM · Famille Oster Ménage</span>
+          <span id="hero-badge" class="badge b-amber">⏳ En attente</span>
+        </div>
+        <div id="hero-title" class="hero-status-line">1 tâche min. ou excuse valable</div>
+        <div id="hero-sub" class="hero-sub">Validez au moins une tâche aujourd'hui pour garder votre série.</div>
+        <div class="hero-actions">
+          <button id="btn-go-tasks" class="btn btn-primary">Voir les tâches</button>
+          <button id="btn-open-excuse" class="btn btn-ghost">Excuse du jour</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi"><div id="kpi-fam" class="kpi-val tabular">0/2</div><div class="kpi-lbl">Fait / Excusé</div></div>
+        <div class="kpi"><div id="kpi-stars" class="kpi-val tabular">0 ★</div><div class="kpi-lbl">Mes ★ (sem.)</div></div>
+        <div class="kpi"><div id="kpi-streak" class="kpi-val tabular">0 j</div><div class="kpi-lbl">Ma série</div></div>
+      </div>
+
+      <div class="card">
+        <h2 class="sec-title" style="margin-bottom:6px;">Statut de la famille aujourd'hui</h2>
+        <div id="fam-status-list"></div>
+      </div>
+
+      <div class="sec-head">
+        <h2 class="sec-title">Prioritaires & à faire</h2>
+        <button class="sec-link" data-nav="tasks">Tout voir →</button>
+      </div>
+      <div id="today-tasks"></div>
+    </section>
+
+    <!-- 2. TÂCHES -->
+    <section id="view-tasks" class="view">
+      <div class="page-header">
+        <h1 class="page-title">Tâches</h1>
+        <button id="btn-new-task" class="btn btn-primary btn-sm">+ Ajouter</button>
+      </div>
+
+      <input id="task-search" class="search-input" type="search" placeholder="Rechercher une tâche..." />
+      <div id="filter-status" class="pills"></div>
+      <div id="filter-freq" class="pills"></div>
+      <div id="tasks-list"></div>
+    </section>
+
+    <!-- 3. CLASSEMENT -->
+    <section id="view-ranking" class="view">
+      <h1 class="page-title" style="margin-bottom:12px;">Classement</h1>
+      <div class="seg" id="rk-period">
+        <button class="seg-btn active" data-p="week">Semaine</button>
+        <button class="seg-btn" data-p="month">Mois</button>
+        <button class="seg-btn" data-p="all">Tout</button>
+      </div>
+
+      <div id="rk-podium" class="podium"></div>
+
+      <div class="card">
+        <h2 class="sec-title" style="margin-bottom:6px;">Étoiles par membre</h2>
+        <div id="rk-chart" class="bar-chart"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="sec-title" style="margin-bottom:8px;">Détail par membre</h2>
+        <table class="rk-table">
+          <thead>
+            <tr>
+              <th>Membre</th>
+              <th style="text-align:center;">★</th>
+              <th style="text-align:center;">Faites</th>
+              <th style="text-align:center;">Série</th>
+              <th style="text-align:right;">Excuses</th>
+            </tr>
+          </thead>
+          <tbody id="rk-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. RÉGLAGES -->
+    <section id="view-settings" class="view">
+      <h1 class="page-title" style="margin-bottom:12px;">Réglages</h1>
+
+      <!-- Famille & Rôles -->
+      <div class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+          <h2 class="sec-title">Famille & Rôles</h2>
+          <span class="badge b-accent">Admin</span>
+        </div>
+        <div id="set-members"></div>
+
+        <div style="display:grid; grid-template-columns:1fr auto auto; gap:7px; margin-top:10px;">
+          <input id="new-member-name" class="input" type="text" placeholder="Prénom..." />
+          <select id="new-member-role" class="select" style="width:auto;">
+            <option value="member">Membre</option>
+            <option value="admin">Admin</option>
+          </select>
+          <button id="btn-add-member" class="btn btn-primary btn-sm">Ajouter</button>
+        </div>
+
+        <div style="border-top:1px solid var(--border); margin-top:12px; padding-top:12px;">
+          <div class="switch-row">
+            <div>
+              <strong style="font-size:13px;">Autoriser les membres à créer/modifier/supprimer les tâches</strong>
+              <div style="font-size:11.5px; color:var(--text-sec);">Si désactivé, seul l'Admin peut gérer les tâches.</div>
+            </div>
+            <label class="switch">
+              <input id="chk-allow-member-edit" type="checkbox" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr auto; gap:8px; margin-top:10px; align-items:end;">
+            <div class="field" style="margin:0;">
+              <label for="admin-pin-input">Code PIN Admin (optionnel, haché SHA-256)</label>
+              <input id="admin-pin-input" class="input" type="password" inputmode="numeric" placeholder="Nouveau PIN (vide = désactiver)" />
+            </div>
+            <button id="btn-save-pin" class="btn btn-elev btn-sm">Enregistrer PIN</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Synchronisation GitHub privée -->
+      <div class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+          <h2 class="sec-title">Synchronisation GitHub privée</h2>
+          <span id="gh-status-badge" class="badge b-muted">Hors-ligne</span>
+        </div>
+
+        <div class="field"><label for="gh-owner">Pseudo GitHub (owner)</label><input id="gh-owner" class="input" type="text" placeholder="ex. famille-oster" /></div>
+        <div style="display:grid; grid-template-columns:1.4fr 1fr; gap:8px;">
+          <div class="field"><label for="gh-repo">Dépôt privé (repo)</label><input id="gh-repo" class="input" type="text" placeholder="fom-data" /></div>
+          <div class="field"><label for="gh-branch">Branche</label><input id="gh-branch" class="input" type="text" placeholder="main" /></div>
+        </div>
+        <div class="field">
+          <label for="gh-token">Fine-grained Token (github_pat_...)</label>
+          <div class="input-wrap">
+            <input id="gh-token" class="input" type="password" placeholder="github_pat_..." />
+            <button id="btn-toggle-token" type="button" class="eye-btn" title="Afficher/Masquer">👁</button>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+          <button id="btn-gh-connect" class="btn btn-primary btn-sm">Connecter / Tester</button>
+          <button id="btn-gh-refresh" class="btn btn-elev btn-sm">↻ Actualiser</button>
+        </div>
+
+        <div style="border-top:1px solid var(--border); margin-top:12px; padding-top:12px;">
+          <div class="field">
+            <label for="gh-invite-pass">Invitation chiffrée AES-GCM (pour la famille)</label>
+            <input id="gh-invite-pass" class="input" type="password" placeholder="Mot de passe familial court" />
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button id="btn-gen-invite-link" class="btn btn-elev btn-sm">Copier lien #invite</button>
+            <button id="btn-gen-invite-code" class="btn btn-ghost btn-sm">Copier FOM-INVITE</button>
+          </div>
+        </div>
+
+        <div style="border-top:1px solid var(--border); margin-top:12px; padding-top:12px;">
+          <div class="field"><label for="join-code">Coller un code d'invitation reçu</label><textarea id="join-code" class="textarea" placeholder="FOM-INVITE:..."></textarea></div>
+          <div style="display:grid; grid-template-columns:1fr auto; gap:8px; align-items:end;">
+            <input id="join-pass" class="input" type="password" placeholder="Mot de passe familial..." />
+            <button id="btn-join-family" class="btn btn-primary btn-sm">Rejoindre</button>
+          </div>
+        </div>
+
+        <p id="gh-last-msg" style="font-size:12px; color:var(--text-sec); margin:10px 0 0;"></p>
+      </div>
+
+      <!-- Accordéon Dépannage & Sauvegarde -->
+      <details class="acc">
+        <summary>Dépannage & Sauvegarde</summary>
+        <div class="acc-body">
+          <div style="display:grid; gap:8px; margin-top:12px;">
+            <button id="btn-clean-dupes" class="btn btn-amber btn-sm btn-block">Nettoyer les doublons</button>
+            <button id="btn-force-push" class="btn btn-elev btn-sm btn-block">⬆️ Forcer ma version vers GitHub</button>
+            <button id="btn-force-pull" class="btn btn-elev btn-sm btn-block">⬇️ Recharger exactement GitHub</button>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+            <button id="btn-export-json" class="btn btn-ghost btn-sm">Exporter JSON</button>
+            <button id="btn-import-json" class="btn btn-ghost btn-sm">Importer JSON</button>
+            <input id="file-import" type="file" accept=".json,application/json" style="display:none;" />
+          </div>
+        </div>
+      </details>
+
+      <!-- Guide d'installation sur l'écran d'accueil -->
+      <details class="acc" open>
+        <summary>Installer FOM sur l'écran d'accueil</summary>
+        <div class="acc-body">
+          <div class="seg cols-2" id="guide-tabs" style="margin-top:12px; margin-bottom:6px;">
+            <button class="seg-btn active" data-g="ios">iPhone (Safari)</button>
+            <button class="seg-btn" data-g="android">Android (Chrome)</button>
+          </div>
+          <div id="guide-ios">
+            <div class="step"><span class="step-n">1</span><span>Ouvrez cette page dans <strong>Safari</strong>.</span></div>
+            <div class="step"><span class="step-n">2</span><span>Touchez <strong>Partager</strong> (carré avec flèche vers le haut).</span></div>
+            <div class="step"><span class="step-n">3</span><span>Choisissez <strong>Sur l'écran d'accueil</strong> puis <strong>Ajouter</strong>.</span></div>
+          </div>
+          <div id="guide-android" style="display:none;">
+            <div class="step"><span class="step-n">1</span><span>Ouvrez cette page dans <strong>Google Chrome</strong>.</span></div>
+            <div class="step"><span class="step-n">2</span><span>Touchez le menu <strong>⋮</strong> en haut à droite.</span></div>
+            <div class="step"><span class="step-n">3</span><span>Sélectionnez <strong>Ajouter à l'écran d'accueil</strong>.</span></div>
+          </div>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <!-- NAVIGATION INFÉRIEURE FIXE (4 onglets) -->
+  <nav class="bottom-nav" aria-label="Navigation principale">
+    <button class="nav-btn active" data-nav="today">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+      <span>Aujourd'hui</span>
+    </button>
+    <button class="nav-btn" data-nav="tasks">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Tâches</span>
+    </button>
+    <button class="nav-btn" data-nav="ranking">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      <span>Classement</span>
+    </button>
+    <button class="nav-btn" data-nav="settings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09c-.658.003-1.25.396-1.51 1z"/></svg>
+      <span>Réglages</span>
+    </button>
+  </nav>
+
+  <!-- MODALE -->
+  <div id="backdrop" class="backdrop" role="dialog" aria-modal="true">
+    <div id="sheet" class="sheet"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+         1. PWA INLINE (Icône SVG + Manifeste)
+         ===================================================================== */
+      (function setupPWA() {
+        const svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='42' fill='#0B0F17'/><rect x='8' y='8' width='164' height='164' rx='36' fill='#121926' stroke='#93C5FD' stroke-opacity='0.6' stroke-width='4'/><text x='90' y='108' text-anchor='middle' font-family='system-ui,-apple-system,sans-serif' font-weight='800' font-size='54' letter-spacing='-2' fill='#93C5FD'>FOM</text><circle cx='90' cy='132' r='6' fill='#93C5FD'/></svg>";
+        const iconUrl = "data:image/svg+xml," + encodeURIComponent(svg);
+
+        const fav = document.createElement("link");
+        fav.rel = "icon"; fav.type = "image/svg+xml"; fav.href = iconUrl;
+        document.head.appendChild(fav);
+
+        const apple = document.createElement("link");
+        apple.rel = "apple-touch-icon"; apple.href = iconUrl;
+        document.head.appendChild(apple);
+
+        const manifest = {
+          name: "FOM — Famille Oster Ménage",
+          short_name: "FOM",
+          display: "standalone",
+          background_color: "#0B0F17",
+          theme_color: "#0B0F17",
+          start_url: "./",
+          icons: [{ src: iconUrl, sizes: "180x180", type: "image/svg+xml", purpose: "any maskable" }]
+        };
+        const mLink = document.createElement("link");
+        mLink.rel = "manifest";
+        mLink.href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest));
+        document.head.appendChild(mLink);
+      })();
+
+      /* =====================================================================
+         2. CONSTANTES & HELPERS UTF-8 / BASE64 / DATES LOCALES
+         ===================================================================== */
+      const STORE_KEY = "fom_data_v2";
+      const LEGACY_KEYS = ["fom_app_state_v1", "foh_clean_state_v1"];
+      const ACTIVE_KEY = "fom_active_member_v2";
+      const GH_KEY = "fom_gh_cfg_v2";
+      const LEGACY_GH_KEY = "fom_gh_cfg_v1";
+      const GH_FILE = "fom-data.json";
+      const TOMBSTONE_TTL_MS = 90 * 24 * 60 * 60 * 1000;
+
+      const MEMBER_COLORS = ["#93C5FD", "#34D399", "#A5B4FC", "#FBBF24", "#F87171", "#F9A8D4"];
+      const SEASON_KEYS = ["printemps", "ete", "automne", "hiver"];
+      const SEASON_LABELS = { printemps: "Printemps", ete: "Été", automne: "Automne", hiver: "Hiver", all: "Toutes saisons" };
+      const FREQ_LABELS = { daily: "Quotidienne", weekly: "Hebdo", monthly: "Mensuelle", once: "Unique" };
+      const EXCUSE_PRESETS = ["Malade", "Absent / Voyage", "Travail / Examens", "Repos exceptionnel", "Autre"];
+
+      /* Horodatage monotone (évite 2 timestamps identiques dans la même ms) */
+      let _lastTs = 0;
+      function nextTimestamp() {
+        _lastTs = Math.max(Date.now(), _lastTs + 1);
+        return _lastTs;
+      }
+
+      /* Base64 UTF-8 fiable par chunks (accents et ★ supportés sans erreur) */
+      function toBase64Utf8(str) {
+        const bytes = new TextEncoder().encode(str);
+        const chunk = 0x8000;
+        let binary = "";
+        for (let i = 0; i < bytes.length; i += chunk) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(binary);
+      }
+      function fromBase64Utf8(b64) {
+        const clean = String(b64 || "").replace(/\s+/g, "");
+        const binary = atob(clean);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      }
+
+      /* Dates locales strictes (JAMAIS toISOString() pour la date du jour) */
+      function getLocalDateKey(d = new Date()) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+      function parseDateKey(key) {
+        const [y, m, d] = String(key).split("-").map(Number);
+        return new Date(y, (m || 1) - 1, d || 1);
+      }
+      function addDays(key, delta) {
+        const dt = parseDateKey(key);
+        dt.setDate(dt.getDate() + delta);
+        return getLocalDateKey(dt);
+      }
+      function getIsoWeekKey(dateKey = getLocalDateKey()) {
+        const d = parseDateKey(dateKey);
+        const dayNum = (d.getDay() + 6) % 7;
+        d.setDate(d.getDate() - dayNum + 3);
+        const firstThu = new Date(d.getFullYear(), 0, 4);
+        const week = 1 + Math.round(((d - firstThu) / 86400000 - 3 + ((firstThu.getDay() + 6) % 7)) / 7);
+        return `${d.getFullYear()}-W${String(week).padStart(2, "0")}`;
+      }
+      function getMonthKey(dateKey = getLocalDateKey()) {
+        return String(dateKey).slice(0, 7);
+      }
+      function getAutoSeason(d = new Date()) {
+        const md = (d.getMonth() + 1) * 100 + d.getDate();
+        if (md >= 320 && md < 621) return "printemps";
+        if (md >= 621 && md < 922) return "ete";
+        if (md >= 922 && md < 1221) return "automne";
+        return "hiver";
+      }
+      function fmtDateFR(key) {
+        if (!key) return "";
+        const [, m, d] = String(key).split("-");
+        return `${d}/${m}`;
+      }
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function uid(prefix) { return `${prefix}_${nextTimestamp().toString(36)}_${Math.random().toString(36).slice(2, 6)}`; }
+      function initialsOf(name) {
+        const p = String(name || "?").trim().split(/\s+/);
+        return (p.length >= 2 ? p[0][0] + p[1][0] : (p[0] || "?").slice(0, 2)).toUpperCase();
+      }
+      function normText(s) {
+        return String(s || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ");
+      }
+      function toTs(val) {
+        if (typeof val === "number" && Number.isFinite(val) && val > 0) return val;
+        if (typeof val === "string" && val.trim()) {
+          const parsed = Date.parse(val);
+          if (Number.isFinite(parsed) && parsed > 0) return parsed;
+        }
+        return 1; // Anciens enregistrements sans timestamp -> 1 (jamais Date.now())
+      }
+      function starsText(n) {
+        const k = Math.max(1, Math.min(5, Number(n) || 1));
+        return "★".repeat(k) + "☆".repeat(5 - k);
+      }
+      function normalizeSeasonKey(s) {
+        const k = normText(s);
+        if (k === "spring" || k === "printemps") return "printemps";
+        if (k === "summer" || k === "ete") return "ete";
+        if (k === "autumn" || k === "fall" || k === "automne") return "automne";
+        if (k === "winter" || k === "hiver") return "hiver";
+        return null;
+      }
+
+      /* Hachage SHA-256 pour le code PIN Admin */
+      async function sha256Hex(text) {
+        if (!text) return "";
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(text)));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+
+      /* =====================================================================
+         3. SCHÉMA DE DONNÉES V2, NORMALISATION & FUSION LWW + TOMBSTONES
+         ===================================================================== */
+      function createSeedData() {
+        const ts = nextTimestamp();
+        return {
+          schemaVersion: 2,
+          updatedAt: ts,
+          members: [
+            { id: "m_admin", name: "Admin", role: "admin", color: "#93C5FD", updatedAt: ts },
+            { id: "m_membre", name: "Membre", role: "member", color: "#34D399", updatedAt: ts }
+          ],
+          tasks: [
+            { id: "t_vaisselle", title: "Vaisselle", desc: "Laver / vider le lave-vaisselle", stars: 2, seasons: [...SEASON_KEYS], frequency: "daily", priority: false, assignedTo: "", createdAt: ts, updatedAt: ts },
+            { id: "t_aspi", title: "Aspirateur", desc: "Salon et couloir", stars: 3, seasons: [...SEASON_KEYS], frequency: "weekly", priority: false, assignedTo: "", createdAt: ts, updatedAt: ts },
+            { id: "t_tondeuse", title: "Tondeuse", desc: "Tondre la pelouse du jardin", stars: 5, seasons: ["printemps", "ete"], frequency: "weekly", priority: false, assignedTo: "", createdAt: ts, updatedAt: ts },
+            { id: "t_vitres", title: "Lavage des vitres", desc: "Baie vitrée et fenêtres", stars: 4, seasons: [...SEASON_KEYS], frequency: "monthly", priority: false, assignedTo: "", createdAt: ts, updatedAt: ts },
+            { id: "t_cave", title: "Rangement de la cave", desc: "Trier les cartons", stars: 4, seasons: [...SEASON_KEYS], frequency: "once", priority: true, assignedTo: "", createdAt: ts, updatedAt: ts }
+          ],
+          completions: [],
+          excuses: [],
+          settings: { allowMemberEdit: true, adminPin: "", familyName: "Famille Oster" },
+          settingsMeta: { allowMemberEdit: ts, adminPin: ts, familyName: ts },
+          tombstones: { members: {}, tasks: {}, completions: {}, excuses: {} }
+        };
+      }
+
+      function completionPeriodKey(task, dateKey) {
+        if (!task) return dateKey;
+        if (task.frequency === "weekly") return getIsoWeekKey(dateKey);
+        if (task.frequency === "monthly") return getMonthKey(dateKey);
+        if (task.frequency === "once") return "once";
+        return dateKey;
+      }
+
+      /* Normalisation rétrocompatible (v1 -> v2, ISO -> ms, déduplication stricte) */
+      function normalizeData(raw) {
+        if (!raw || typeof raw !== "object") return createSeedData();
+        const rawMembers = Array.isArray(raw.members) ? raw.members : [];
+        const rawTasks = Array.isArray(raw.tasks) ? raw.tasks : [];
+        const rawComps = Array.isArray(raw.completions) ? raw.completions
+          : Array.isArray(raw.history) ? raw.history
+          : Array.isArray(raw.doneLogs) ? raw.doneLogs
+          : Array.isArray(raw.logs) ? raw.logs : [];
+        const rawExcuses = Array.isArray(raw.excuses) ? raw.excuses : [];
+
+        const membersMap = new Map();
+        rawMembers.forEach((m, idx) => {
+          if (!m || !m.name) return;
+          const id = String(m.id || `m_${normText(m.name).replace(/[^a-z0-9]/g, "_") || idx}`);
+          const ts = toTs(m.updatedAt);
+          const color = (typeof m.color === "string" && m.color.startsWith("#"))
+            ? m.color
+            : MEMBER_COLORS[(typeof m.color === "number" ? m.color : idx) % MEMBER_COLORS.length];
+          const item = { id, name: String(m.name).trim(), role: m.role === "admin" ? "admin" : "member", color, updatedAt: ts };
+          const prev = membersMap.get(id);
+          if (!prev || item.updatedAt >= prev.updatedAt) membersMap.set(id, item);
+        });
+
+        const tasksMap = new Map();
+        rawTasks.forEach((t, idx) => {
+          if (!t || !t.title) return;
+          const id = String(t.id || `t_${idx}_${normText(t.title).slice(0, 12)}`);
+          const ts = toTs(t.updatedAt);
+          let seasons = [];
+          if (Array.isArray(t.seasons) && t.seasons.length) {
+            seasons = [...new Set(t.seasons.map(normalizeSeasonKey).filter(Boolean))];
+          } else if (typeof t.season === "string" && t.season !== "all") {
+            const sk = normalizeSeasonKey(t.season);
+            if (sk) seasons = [sk];
+          }
+          if (!seasons.length) seasons = [...SEASON_KEYS];
+          const freq = ["daily", "weekly", "monthly", "once"].includes(t.frequency) ? t.frequency : "daily";
+          const item = {
+            id,
+            title: String(t.title).trim(),
+            desc: String(t.desc ?? t.description ?? "").trim(),
+            stars: Math.max(1, Math.min(5, Number(t.stars) || 2)),
+            seasons,
+            frequency: freq,
+            priority: Boolean(t.priority),
+            assignedTo: String(t.assignedTo || ""),
+            createdAt: toTs(t.createdAt || t.updatedAt),
+            updatedAt: ts
+          };
+          const prev = tasksMap.get(id);
+          if (!prev || item.updatedAt >= prev.updatedAt) tasksMap.set(id, item);
+        });
+
+        const compsMap = new Map();
+        rawComps.forEach(c => {
+          if (!c || !c.memberId || !c.taskId) return;
+          const date = String(c.date || getLocalDateKey()).slice(0, 10);
+          const task = tasksMap.get(c.taskId);
+          const id = `${c.memberId}__${c.taskId}__${completionPeriodKey(task, date)}`;
+          const ts = toTs(c.updatedAt || c.ts);
+          const item = {
+            id,
+            memberId: String(c.memberId),
+            taskId: String(c.taskId),
+            date,
+            stars: Number(c.stars) || 1,
+            updatedAt: ts
+          };
+          const prev = compsMap.get(id);
+          if (!prev || item.updatedAt >= prev.updatedAt) compsMap.set(id, item);
+        });
+
+        const excusesMap = new Map();
+        rawExcuses.forEach(e => {
+          if (!e || !e.memberId) return;
+          const date = String(e.date || getLocalDateKey()).slice(0, 10);
+          const id = `${e.memberId}__${date}`;
+          const ts = toTs(e.updatedAt || e.ts);
+          const reason = String(e.reason || "Excuse valable").trim();
+          const item = { id, memberId: String(e.memberId), date, reason, updatedAt: ts };
+          const prev = excusesMap.get(id);
+          if (!prev || item.updatedAt >= prev.updatedAt) excusesMap.set(id, item);
+        });
+
+        const rawSet = raw.settings || {};
+        const rawMeta = raw.settingsMeta || {};
+        const allowMemberEdit = rawSet.allowMemberEdit !== undefined
+          ? Boolean(rawSet.allowMemberEdit)
+          : raw.membersCanEditTasks !== false;
+        const adminPin = String(rawSet.adminPin ?? raw.adminPin ?? "");
+        const familyName = String(rawSet.familyName || "Famille Oster");
+        const baseTs = raw.updatedAt ? toTs(raw.updatedAt) : 1;
+
+        const normTombs = { members: {}, tasks: {}, completions: {}, excuses: {} };
+        const srcTombs = raw.tombstones || {};
+        ["members", "tasks", "completions", "excuses"].forEach(col => {
+          const obj = srcTombs[col] || {};
+          Object.keys(obj).forEach(k => {
+            const tVal = toTs(obj[k]);
+            if (tVal > 0) normTombs[col][k] = tVal;
+          });
+        });
+
+        return {
+          schemaVersion: 2,
+          updatedAt: baseTs,
+          members: Array.from(membersMap.values()),
+          tasks: Array.from(tasksMap.values()),
+          completions: Array.from(compsMap.values()),
+          excuses: Array.from(excusesMap.values()),
+          settings: { allowMemberEdit, adminPin, familyName },
+          settingsMeta: {
+            allowMemberEdit: toTs(rawMeta.allowMemberEdit || baseTs),
+            adminPin: toTs(rawMeta.adminPin || baseTs),
+            familyName: toTs(rawMeta.familyName || baseTs)
+          },
+          tombstones: normTombs
+        };
+      }
+
+      /* Fusion déterministe Last-Write-Wins (LWW) + Tombstones */
+      function mergeCollection(localArr, remoteArr, localTomb, remoteTomb) {
+        const lMap = new Map((localArr || []).map(x => [x.id, x]));
+        const rMap = new Map((remoteArr || []).map(x => [x.id, x]));
+        const keys = new Set([
+          ...lMap.keys(),
+          ...rMap.keys(),
+          ...Object.keys(localTomb || {}),
+          ...Object.keys(remoteTomb || {})
+        ]);
+        const cutoff = Date.now() - TOMBSTONE_TTL_MS;
+        const result = [];
+        const outTomb = {};
+
+        keys.forEach(id => {
+          const li = lMap.get(id);
+          const ri = rMap.get(id);
+          const lt = (localTomb && localTomb[id]) || 0;
+          const rt = (remoteTomb && remoteTomb[id]) || 0;
+
+          const bestItemTs = Math.max(li ? li.updatedAt : 0, ri ? ri.updatedAt : 0);
+          const bestItem = (li && (!ri || li.updatedAt >= ri.updatedAt)) ? li : ri;
+          const bestTombTs = Math.max(lt, rt);
+
+          if (bestTombTs >= bestItemTs && bestTombTs > 0) {
+            if (bestTombTs >= cutoff) outTomb[id] = bestTombTs;
+          } else if (bestItem) {
+            result.push(bestItem);
+          }
+        });
+        return { items: result, tombstones: outTomb };
+      }
+
+      function mergeData(localRaw, remoteRaw) {
+        const L = normalizeData(localRaw);
+        const R = normalizeData(remoteRaw);
+
+        const m = mergeCollection(L.members, R.members, L.tombstones.members, R.tombstones.members);
+        const t = mergeCollection(L.tasks, R.tasks, L.tombstones.tasks, R.tombstones.tasks);
+        const c = mergeCollection(L.completions, R.completions, L.tombstones.completions, R.tombstones.completions);
+        const e = mergeCollection(L.excuses, R.excuses, L.tombstones.excuses, R.tombstones.excuses);
+
+        const settings = {};
+        const settingsMeta = {};
+        ["allowMemberEdit", "adminPin", "familyName"].forEach(k => {
+          const lt = L.settingsMeta[k] || 0;
+          const rt = R.settingsMeta[k] || 0;
+          if (lt >= rt) { settings[k] = L.settings[k]; settingsMeta[k] = lt; }
+          else { settings[k] = R.settings[k]; settingsMeta[k] = rt; }
+        });
+
+        const merged = {
+          schemaVersion: 2,
+          updatedAt: Math.max(L.updatedAt || 0, R.updatedAt || 0),
+          members: m.items,
+          tasks: t.items,
+          completions: c.items.sort((a, b) => (b.date || "").localeCompare(a.date || "")),
+          excuses: e.items.sort((a, b) => (b.date || "").localeCompare(a.date || "")),
+          settings,
+          settingsMeta,
+          tombstones: { members: m.tombstones, tasks: t.tombstones, completions: c.tombstones, excuses: e.tombstones }
+        };
+        return merged;
+      }
+
+      /* =====================================================================
+         4. CHARGEMENT / SAUVEGARDE LOCALE & ÉTAT RÉSEAU
+         ===================================================================== */
+      function loadLocalState() {
+        try {
+          const raw = localStorage.getItem(STORE_KEY);
+          if (raw) return normalizeData(JSON.parse(raw));
+          for (const k of LEGACY_KEYS) {
+            const old = localStorage.getItem(k);
+            if (old) {
+              const migrated = normalizeData(JSON.parse(old));
+              localStorage.setItem(STORE_KEY, JSON.stringify(migrated));
+              return migrated;
+            }
+          }
+        } catch {}
+        return createSeedData();
+      }
+      function loadGhCfg() {
+        try {
+          const raw = localStorage.getItem(GH_KEY) || localStorage.getItem(LEGACY_GH_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            return {
+              owner: String(p.owner || "").trim(),
+              repo: String(p.repo || "fom-data").trim(),
+              branch: String(p.branch || "main").trim(),
+              token: String(p.token || "").trim()
+            };
+          }
+        } catch {}
+        return { owner: "", repo: "fom-data", branch: "main", token: "" };
+      }
+
+      let state = loadLocalState();
+      let ghCfg = loadGhCfg();
+      let activeMemberId = (() => { try { return localStorage.getItem(ACTIVE_KEY) || ""; } catch { return ""; } })();
+      let previewSeason = null; // null = auto
+
+      let taskFilterStatus = "todo"; // todo | done | all
+      let taskFilterFreq = "all";    // all | daily | weekly | monthly | once | prio
+      let taskSearch = "";
+      let rkPeriod = "week";
+
+      /* Variables du Mutex anti-conflit */
+      let remoteSha = null;
+      let syncLock = false;
+      let dirty = false;
+      let pushing = false;
+      let editEpoch = 0;
+      let lastPushOkAt = 0;
+      let pushTimer = null;
+      let syncStatus = { kind: "offline", text: "Hors-ligne", msg: "" };
+
+      function saveLocal() {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+        catch { toast("Stockage local plein : exportez un JSON."); }
+      }
+      function saveGhCfg() {
+        try { localStorage.setItem(GH_KEY, JSON.stringify(ghCfg)); } catch {}
+      }
+      function isGhConfigured() {
+        return Boolean(ghCfg.owner && ghCfg.repo && ghCfg.token);
+      }
+
+      /* Appelé à CHAQUE modification locale */
+      function markDirtyAndSync() {
+        state.updatedAt = nextTimestamp();
+        editEpoch++;
+        dirty = true;
+        saveLocal();
+        if (isGhConfigured()) {
+          setSyncStatus("busy", "Envoi...", "Sauvegarde en attente...");
+          clearTimeout(pushTimer);
+          pushTimer = setTimeout(() => { pushToGitHub(true); }, 700);
+        }
+      }
+
+      /* =====================================================================
+         5. MOTEUR DE SYNCHRONISATION GITHUB (MUTEX + COOLDOWN + RETRY 409)
+         ===================================================================== */
+      function setSyncStatus(kind, text, msg = "") {
+        syncStatus = { kind, text, msg };
+        const dot = document.getElementById("sync-dot");
+        dot.className = "sync-dot" + (kind === "ok" ? " ok" : kind === "busy" ? " busy" : kind === "err" ? " err" : "");
+        document.getElementById("sync-label").textContent = text;
+        const gb = document.getElementById("gh-status-badge");
+        if (gb) {
+          gb.textContent = text;
+          gb.className = "badge " + (kind === "ok" ? "b-success" : kind === "busy" ? "b-amber" : kind === "err" ? "b-danger" : "b-muted");
+        }
+        const msgEl = document.getElementById("gh-last-msg");
+        if (msgEl) msgEl.textContent = msg;
+      }
+
+      function ghUrl(extra = "") {
+        return `https://api.github.com/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/${GH_FILE}${extra}`;
+      }
+
+      async function ghGetFresh() {
+        const res = await fetch(ghUrl(`?ref=${encodeURIComponent(ghCfg.branch || "main")}&_t=${Date.now()}`), {
+          cache: "no-store",
+          headers: {
+            Authorization: `Bearer ${ghCfg.token}`,
+            Accept: "application/vnd.github+json"
+          }
+        });
+        if (res.status === 404) return { exists: false, sha: null, data: null };
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const decoded = fromBase64Utf8(json.content || "");
+        return { exists: true, sha: json.sha, data: normalizeData(JSON.parse(decoded)) };
+      }
+
+      async function pullFromGitHub(silent = false) {
+        if (!isGhConfigured()) { setSyncStatus("offline", "Hors-ligne", ""); return false; }
+        if (syncLock || dirty || pushing) return false;
+        if (silent && (Date.now() - lastPushOkAt < 4000)) return false;
+
+        syncLock = true;
+        const btn = document.getElementById("btn-refresh");
+        btn.classList.add("spinning");
+        if (!silent) setSyncStatus("busy", "Synchro...", "Lecture depuis GitHub...");
+        try {
+          const remote = await ghGetFresh();
+          if (!remote.exists) {
+            remoteSha = null;
+            setSyncStatus("busy", "Init...", "Fichier fom-data.json absent : envoi initial...");
+            syncLock = false;
+            return await pushToGitHub(silent);
+          }
+          remoteSha = remote.sha;
+          state = mergeData(state, remote.data);
+          saveLocal();
+          setSyncStatus("ok", "Synchronisé", `Actualisé à ${new Date().toLocaleTimeString("fr-FR")}`);
+          if (!silent) toast("Synchronisé avec GitHub ✓");
+          renderAll();
+          return true;
+        } catch (e) {
+          setSyncStatus("err", "Erreur", `Erreur lecture GitHub (${e.message}).`);
+          if (!silent) toast("Erreur lors de l'actualisation.");
+          return false;
+        } finally {
+          syncLock = false;
+          btn.classList.remove("spinning");
+        }
+      }
+
+      async function pushToGitHub(silent = false, attempt = 0) {
+        if (!isGhConfigured()) return false;
+        if (syncLock) {
+          clearTimeout(pushTimer);
+          pushTimer = setTimeout(() => pushToGitHub(silent), 600);
+          return false;
+        }
+
+        syncLock = true;
+        pushing = true;
+        const epochStart = editEpoch;
+        setSyncStatus("busy", "Envoi...", "Envoi vers GitHub...");
+
+        try {
+          if (!remoteSha) {
+            const r = await ghGetFresh();
+            remoteSha = r.sha;
+            if (r.exists && r.data && attempt === 0) {
+              state = mergeData(state, r.data);
+              saveLocal();
+            }
+          }
+
+          const body = {
+            message: `FOM sync ${getLocalDateKey()}`,
+            branch: ghCfg.branch || "main",
+            content: toBase64Utf8(JSON.stringify(state, null, 2))
+          };
+          if (remoteSha) body.sha = remoteSha;
+
+          const res = await fetch(ghUrl(), {
+            method: "PUT",
+            headers: {
+              Authorization: `Bearer ${ghCfg.token}`,
+              Accept: "application/vnd.github+json",
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(body)
+          });
+
+          if ((res.status === 409 || res.status === 422) && attempt < 3) {
+            const fresh = await ghGetFresh();
+            remoteSha = fresh.sha;
+            if (fresh.exists && fresh.data) {
+              state = mergeData(state, fresh.data);
+              saveLocal();
+            }
+            syncLock = false;
+            pushing = false;
+            return await pushToGitHub(silent, attempt + 1);
+          }
+
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const json = await res.json();
+          if (json && json.content && json.content.sha) remoteSha = json.content.sha;
+          lastPushOkAt = Date.now();
+
+          if (editEpoch === epochStart) {
+            dirty = false;
+            setSyncStatus("ok", "Synchronisé", `Envoyé à ${new Date().toLocaleTimeString("fr-FR")}`);
+            if (!silent) toast("Enregistré sur GitHub ✓");
+          } else {
+            // Une nouvelle modif a eu lieu pendant le PUT -> relancer proprement
+            dirty = true;
+            setSyncStatus("busy", "Envoi...", "Nouvelle modification en cours d'envoi...");
+            clearTimeout(pushTimer);
+            pushTimer = setTimeout(() => pushToGitHub(true), 400);
+          }
+          renderAll();
+          return true;
+        } catch (e) {
+          setSyncStatus("err", "Erreur", `Échec d'envoi (${e.message}).`);
+          if (!silent) toast("Erreur lors de l'envoi GitHub.");
+          return false;
+        } finally {
+          pushing = false;
+          syncLock = false;
+        }
+      }
+
+      /* Forcer l'envoi exact de l'état local (dépannage) */
+      async function forcePushExact() {
+        if (!isGhConfigured()) { toast("Configurez GitHub d'abord."); return; }
+        if (syncLock) { toast("Synchronisation en cours, patientez..."); return; }
+        syncLock = true; pushing = true;
+        const epochStart = editEpoch;
+        setSyncStatus("busy", "Envoi...", "Forçage de la version locale...");
+        try {
+          const fresh = await ghGetFresh();
+          remoteSha = fresh.sha;
+          const body = {
+            message: `FOM force push ${getLocalDateKey()}`,
+            branch: ghCfg.branch || "main",
+            content: toBase64Utf8(JSON.stringify(state, null, 2))
+          };
+          if (remoteSha) body.sha = remoteSha;
+          const res = await fetch(ghUrl(), {
+            method: "PUT",
+            headers: {
+              Authorization: `Bearer ${ghCfg.token}`,
+              Accept: "application/vnd.github+json",
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(body)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const json = await res.json();
+          if (json && json.content && json.content.sha) remoteSha = json.content.sha;
+          lastPushOkAt = Date.now();
+          if (editEpoch === epochStart) dirty = false;
+          setSyncStatus("ok", "Synchronisé", `Version locale forcée à ${new Date().toLocaleTimeString("fr-FR")}`);
+          toast("Version locale forcée sur GitHub ✓");
+        } catch (e) {
+          setSyncStatus("err", "Erreur", `Échec du forçage (${e.message}).`);
+          toast("Erreur lors du forçage.");
+        } finally {
+          pushing = false; syncLock = false;
+        }
+      }
+
+      /* Recharger exactement GitHub sans fusionner */
+      async function forceReloadExact() {
+        if (!isGhConfigured()) { toast("Configurez GitHub d'abord."); return; }
+        if (syncLock) { toast("Synchronisation en cours, patientez..."); return; }
+        syncLock = true;
+        setSyncStatus("busy", "Synchro...", "Rechargement exact de GitHub...");
+        try {
+          const remote = await ghGetFresh();
+          if (!remote.exists || !remote.data) throw new Error("fom-data.json introuvable");
+          remoteSha = remote.sha;
+          state = remote.data;
+          dirty = false;
+          saveLocal();
+          setSyncStatus("ok", "Synchronisé", `Rechargé exactement à ${new Date().toLocaleTimeString("fr-FR")}`);
+          toast("État local remplacé par GitHub ✓");
+          renderAll();
+        } catch (e) {
+          setSyncStatus("err", "Erreur", `Échec rechargement (${e.message}).`);
+          toast("Erreur lors du rechargement.");
+        } finally {
+          syncLock = false;
+        }
+      }
+
+      /* =====================================================================
+         6. INVITATION CHIFFRÉE AES-GCM
+         ===================================================================== */
+      async function deriveKey(pass, salt) {
+        const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+        return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" }, km, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+      }
+      async function encryptInvite(pass) {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveKey(pass, salt);
+        const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(ghCfg)));
+        return toBase64Utf8(JSON.stringify({
+          s: btoa(String.fromCharCode(...salt)),
+          i: btoa(String.fromCharCode(...iv)),
+          d: btoa(String.fromCharCode(...new Uint8Array(cipher)))
+        }));
+      }
+      async function decryptInvite(raw, pass) {
+        const b64 = raw.trim().replace(/^FOM-INVITE:/i, "").replace(/^#invite=/i, "");
+        const obj = JSON.parse(fromBase64Utf8(decodeURIComponent(b64)));
+        const salt = Uint8Array.from(atob(obj.s), c => c.charCodeAt(0));
+        const iv = Uint8Array.from(atob(obj.i), c => c.charCodeAt(0));
+        const cipher = Uint8Array.from(atob(obj.d), c => c.charCodeAt(0));
+        const key = await deriveKey(pass, salt);
+        const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, cipher);
+        return JSON.parse(new TextDecoder().decode(plain));
+      }
+
+      /* =====================================================================
+         7. HELPERS MÉTIER
+         ===================================================================== */
+      function currentSeason() { return previewSeason || getAutoSeason(); }
+      function isTaskInSeason(t) {
+        const s = currentSeason();
+        return !t.seasons || !t.seasons.length || t.seasons.includes(s);
+      }
+      function getMember(id) { return state.members.find(m => m.id === id) || null; }
+      function getActiveMember() { return getMember(activeMemberId) || state.members[0] || null; }
+      function isActiveAdmin() { const m = getActiveMember(); return Boolean(m && m.role === "admin"); }
+
+      function isTaskDoneInPeriod(t, dateKey = getLocalDateKey()) {
+        const pKey = completionPeriodKey(t, dateKey);
+        return state.completions.some(c => c.taskId === t.id && completionPeriodKey(t, c.date) === pKey);
+      }
+      function getMemberDayStatus(memberId, dateKey = getLocalDateKey()) {
+        const done = state.completions.filter(c => c.memberId === memberId && c.date === dateKey);
+        const stars = done.reduce((s, c) => s + (Number(c.stars) || 0), 0);
+        const excuse = state.excuses.find(e => e.memberId === memberId && e.date === dateKey) || null;
+        return { doneCount: done.length, stars, excuse, ok: done.length > 0 || Boolean(excuse) };
+      }
+      function getMemberStreak(memberId) {
+        const today = getLocalDateKey();
+        let off = getMemberDayStatus(memberId, today).ok ? 0 : 1;
+        let streak = 0;
+        for (let i = 0; i < 180; i++) {
+          if (getMemberDayStatus(memberId, addDays(today, -off)).ok) { streak++; off++; }
+          else break;
+        }
+        return streak;
+      }
+      function getMemberStats(memberId, period) {
+        const today = getLocalDateKey();
+        const minDate = period === "week" ? addDays(today, -6) : period === "month" ? addDays(today, -29) : "0000-00-00";
+        const comps = state.completions.filter(c => c.memberId === memberId && c.date >= minDate);
+        const exc = state.excuses.filter(e => e.memberId === memberId && e.date >= minDate);
+        return {
+          stars: comps.reduce((s, c) => s + (Number(c.stars) || 0), 0),
+          tasks: comps.length,
+          excuses: exc.length,
+          streak: getMemberStreak(memberId)
+        };
+      }
+
+      /* Toast & Clipboard */
+      function toast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg; el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+      function copyText(txt) {
+        const ta = document.createElement("textarea");
+        ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); } catch {}
+        document.body.removeChild(ta);
+      }
+
+      /* Modale & Confirmation propre (sans alert/confirm) */
+      function openSheet(html) {
+        document.getElementById("sheet").innerHTML = `<div class="sheet-bar"></div>` + html;
+        document.getElementById("backdrop").classList.add("open");
+      }
+      function closeSheet() { document.getElementById("backdrop").classList.remove("open"); }
+      document.getElementById("backdrop").addEventListener("click", (e) => { if (e.target.id === "backdrop") closeSheet(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+
+      function confirmSheet(title, msg, confirmLabel, isDanger, onConfirm) {
+        openSheet(`
+          <div class="sheet-head"><h3 class="sheet-title">${escapeHtml(title)}</h3><button class="btn btn-elev btn-sm" id="cf-no">Annuler</button></div>
+          <p style="font-size:13.5px; color:var(--text-sec); margin:0 0 16px;">${escapeHtml(msg)}</p>
+          <button id="cf-yes" class="btn ${isDanger ? "btn-danger" : "btn-primary"} btn-block">${escapeHtml(confirmLabel)}</button>
+        `);
+        document.getElementById("cf-no").onclick = closeSheet;
+        document.getElementById("cf-yes").onclick = () => { closeSheet(); onConfirm(); };
+      }
+
+      function requireAdmin(label, onAllowed) {
+        if (isActiveAdmin()) { onAllowed(); return; }
+        const pinHash = state.settings.adminPin || "";
+        if (!pinHash) {
+          openSheet(`
+            <div class="sheet-head"><h3 class="sheet-title">Action Admin</h3><button class="btn btn-elev btn-sm" id="sh-c">Fermer</button></div>
+            <p style="font-size:13.5px; color:var(--text-sec); margin:0 0 14px;">Seul un compte <strong>Admin</strong> peut : ${escapeHtml(label)}.</p>
+            <button id="sh-ok" class="btn btn-primary btn-block">Compris</button>
+          `);
+          document.getElementById("sh-c").onclick = closeSheet;
+          document.getElementById("sh-ok").onclick = closeSheet;
+          return;
+        }
+        openSheet(`
+          <div class="sheet-head"><h3 class="sheet-title">Code PIN Admin requis</h3><button class="btn btn-elev btn-sm" id="sh-c">Fermer</button></div>
+          <div class="field"><label for="pin-try">${escapeHtml(label)}</label><input id="pin-try" class="input" type="password" inputmode="numeric" placeholder="Entrez le PIN Admin..." /></div>
+          <button id="pin-go" class="btn btn-primary btn-block">Déverrouiller</button>
+        `);
+        document.getElementById("sh-c").onclick = closeSheet;
+        document.getElementById("pin-go").onclick = async () => {
+          const val = document.getElementById("pin-try").value.trim();
+          const h = await sha256Hex(val);
+          if (h === pinHash || val === pinHash) { closeSheet(); onAllowed(); }
+          else toast("Code PIN incorrect.");
+        };
+      }
+      function requireCanEditTask(label, onAllowed) {
+        if (isActiveAdmin() || state.settings.allowMemberEdit !== false) { onAllowed(); return; }
+        requireAdmin(label, onAllowed);
+      }
+
+      /* =====================================================================
+         8. ACTIONS MÉTIER (MUTATIONS AVEC TOMBSTONES & MÊME ID)
+         ===================================================================== */
+      function toggleTaskCompletion(taskId) {
+        const t = state.tasks.find(x => x.id === taskId);
+        const me = getActiveMember();
+        if (!t || !me) return;
+        const today = getLocalDateKey();
+        const pKey = completionPeriodKey(t, today);
+        const existing = state.completions.find(c => c.taskId === t.id && completionPeriodKey(t, c.date) === pKey);
+        const ts = nextTimestamp();
+
+        if (existing) {
+          state.completions = state.completions.filter(c => c.id !== existing.id);
+          state.tombstones.completions[existing.id] = ts;
+          markDirtyAndSync();
+          toast("Tâche décochée.");
+        } else {
+          const id = `${me.id}__${t.id}__${pKey}`;
+          const stars = (Number(t.stars) || 1) + (t.priority ? 1 : 0);
+          state.completions.unshift({ id, memberId: me.id, taskId: t.id, date: today, stars, updatedAt: ts });
+          delete state.tombstones.completions[id];
+          markDirtyAndSync();
+          toast(`+${stars} ★ pour ${me.name} !`);
+        }
+        renderAll();
+      }
+
+      function deleteTask(taskId) {
+        const t = state.tasks.find(x => x.id === taskId);
+        if (!t) return;
+        confirmSheet("Supprimer la tâche ?", `« ${t.title} » sera retirée pour toute la famille.`, "Supprimer", true, () => {
+          const ts = nextTimestamp();
+          state.tasks = state.tasks.filter(x => x.id !== taskId);
+          state.tombstones.tasks[taskId] = ts;
+          markDirtyAndSync();
+          toast("Tâche supprimée.");
+          renderAll();
+        });
+      }
+
+      function deleteMember(memberId) {
+        const m = getMember(memberId);
+        if (!m) return;
+        if (m.role === "admin" && state.members.filter(x => x.role === "admin").length <= 1) {
+          toast("Il faut garder au moins 1 Admin."); return;
+        }
+        confirmSheet("Supprimer ce membre ?", `« ${m.name} » sera supprimé avec tombstone synchronisé.`, "Supprimer", true, () => {
+          const ts = nextTimestamp();
+          state.members = state.members.filter(x => x.id !== memberId);
+          state.tombstones.members[memberId] = ts;
+          if (activeMemberId === memberId && state.members.length) {
+            activeMemberId = state.members[0].id;
+            try { localStorage.setItem(ACTIVE_KEY, activeMemberId); } catch {}
+          }
+          markDirtyAndSync();
+          toast("Membre supprimé.");
+          renderAll();
+        });
+      }
+
+      /* Modales Profil / Excuse / Tâche / Doublons */
+      function openMemberPicker() {
+        openSheet(`
+          <div class="sheet-head"><h3 class="sheet-title">Je suis...</h3><button class="btn btn-elev btn-sm" id="sh-c">Fermer</button></div>
+          ${state.members.map(m => `
+            <div class="row" style="cursor:pointer;" data-pick="${escapeHtml(m.id)}">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div class="avatar avatar-lg" style="background:${m.color}22; color:${m.color}; border-color:${m.color}55;">${escapeHtml(initialsOf(m.name))}</div>
+                <div><strong>${escapeHtml(m.name)}</strong><div style="font-size:11.5px; color:var(--text-sec);">${m.role === "admin" ? "Admin" : "Membre"}</div></div>
+              </div>
+              <span class="badge ${m.id === (getActiveMember() || {}).id ? "b-accent" : "b-muted"}">${m.id === (getActiveMember() || {}).id ? "Actif" : "Choisir"}</span>
+            </div>
+          `).join("")}
+        `);
+        document.getElementById("sh-c").onclick = closeSheet;
+        document.querySelectorAll("[data-pick]").forEach(el => el.onclick = () => {
+          activeMemberId = el.dataset.pick;
+          try { localStorage.setItem(ACTIVE_KEY, activeMemberId); } catch {}
+          closeSheet(); renderAll();
+        });
+      }
+
+      function openExcuseModal() {
+        const me = getActiveMember();
+        if (!me) return;
+        const today = getLocalDateKey();
+        const id = `${me.id}__${today}`;
+        const existing = state.excuses.find(e => e.id === id);
+        let chosen = existing ? existing.reason : EXCUSE_PRESETS[0];
+
+        openSheet(`
+          <div class="sheet-head"><h3 class="sheet-title">Excuse du jour · ${escapeHtml(me.name)}</h3><button class="btn btn-elev btn-sm" id="sh-c">Fermer</button></div>
+          <div class="pills" id="ex-pills" style="flex-wrap:wrap; margin-bottom:10px;">
+            ${EXCUSE_PRESETS.map(r => `<button type="button" class="pill ${chosen === r ? "active" : ""}" data-r="${escapeHtml(r)}">${escapeHtml(r)}</button>`).join("")}
+          </div>
+          <div class="field"><label for="ex-custom">Ou précisez votre motif</label><input id="ex-custom" class="input" type="text" value="${escapeHtml(existing ? existing.reason : chosen)}" /></div>
+          <button id="ex-save" class="btn btn-primary btn-block">Enregistrer l'excuse</button>
+          ${existing ? `<button id="ex-del" class="btn btn-danger btn-block" style="margin-top:8px;">Supprimer mon excuse</button>` : ""}
+        `);
+        document.getElementById("sh-c").onclick = closeSheet;
+        document.querySelectorAll("#ex-pills .pill").forEach(b => b.onclick = () => {
+          chosen = b.dataset.r;
+          document.getElementById("ex-custom").value = chosen;
+          document.querySelectorAll("#ex-pills .pill").forEach(x => x.classList.toggle("active", x.dataset.r === chosen));
+        });
+        document.getElementById("ex-save").onclick = () => {
+          const reason = document.getElementById("ex-custom").value.trim() || "Excuse valable";
+          const ts = nextTimestamp();
+          const idx = state.excuses.findIndex(e => e.id === id);
+          if (idx >= 0) state.excuses[idx] = { id, memberId: me.id, date: today, reason, updatedAt: ts };
+          else state.excuses.unshift({ id, memberId: me.id, date: today, reason, updatedAt: ts });
+          delete state.tombstones.excuses[id];
+          markDirtyAndSync(); closeSheet(); toast("Excuse enregistrée."); renderAll();
+        };
+        const del = document.getElementById("ex-del");
+        if (del) del.onclick = () => {
+          state.excuses = state.excuses.filter(e => e.id !== id);
+          state.tombstones.excuses[id] = nextTimestamp();
+          markDirtyAndSync(); closeSheet(); toast("Excuse supprimée."); renderAll();
+        };
+      }
+
+      function openTaskModal(taskId = null) {
+        const t = taskId ? state.tasks.find(x => x.id === taskId) : null;
+        let stars = t ? t.stars : 2;
+        let selSeasons = t ? [...t.seasons] : [...SEASON_KEYS];
+        let assignedTo = t ? (t.assignedTo || "") : "";
+
+        openSheet(`
+          <div class="sheet-head"><h3 class="sheet-title">${t ? "Modifier la tâche" : "Nouvelle tâche"}</h3><button class="btn btn-elev btn-sm" id="sh-c">Fermer</button></div>
+          <div class="field"><label for="tm-title">Titre</label><input id="tm-title" class="input" type="text" placeholder="Ex. Tondeuse" value="${escapeHtml(t ? t.title : "")}" /></div>
+          <div class="field"><label for="tm-desc">Description (optionnelle)</label><input id="tm-desc" class="input" type="text" placeholder="Détail..." value="${escapeHtml(t ? t.desc : "")}" /></div>
+
+          <div class="field">
+            <label>Difficulté (1 à 5 ★)</label>
+            <div class="star-picker" id="tm-stars">${[1,2,3,4,5].map(v => `<button type="button" class="star-btn ${v <= stars ? "on" : ""}" data-s="${v}">★</button>`).join("")}</div>
+          </div>
+
+          <div class="field">
+            <label>Saisons actives</label>
+            <div class="pills" id="tm-seasons" style="flex-wrap:wrap; margin:0;">
+              <button type="button" class="pill ${selSeasons.length === 4 ? "active" : ""}" data-all="1">Toutes</button>
+              ${SEASON_KEYS.map(sk => `<button type="button" class="pill ${selSeasons.includes(sk) ? "active" : ""}" data-sk="${sk}">${SEASON_LABELS[sk]}</button>`).join("")}
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="tm-freq">Fréquence</label>
+            <select id="tm-freq" class="select">
+              <option value="daily" ${t && t.frequency === "daily" ? "selected" : ""}>Quotidienne</option>
+              <option value="weekly" ${t && t.frequency === "weekly" ? "selected" : ""}>Hebdomadaire</option>
+              <option value="monthly" ${t && t.frequency === "monthly" ? "selected" : ""}>Mensuelle</option>
+              <option value="once" ${!t || t.frequency === "once" ? "selected" : ""}>Unique</option>
+            </select>
+          </div>
+
+          <div class="switch-row">
+            <strong style="color:var(--amber); font-size:13.5px;">Prioritaire (+1 ★ bonus)</strong>
+            <label class="switch"><input id="tm-prio" type="checkbox" ${t && t.priority ? "checked" : ""} /><span class="slider amber"></span></label>
+          </div>
+
+          <div class="field" style="margin-top:6px;">
+            <label>Attribution (optionnelle)</label>
+            <div class="pills" id="tm-assign" style="flex-wrap:wrap; margin:0;">
+              <button type="button" class="pill ${assignedTo === "" ? "active" : ""}" data-a="">Libre</button>
+              ${state.members.map(m => `<button type="button" class="pill ${assignedTo === m.id ? "active" : ""}" data-a="${escapeHtml(m.id)}">${escapeHtml(m.name)}</button>`).join("")}
+            </div>
+          </div>
+
+          <button id="tm-save" class="btn btn-primary btn-block">${t ? "Enregistrer la modification" : "Créer la tâche"}</button>
+        `);
+        document.getElementById("sh-c").onclick = closeSheet;
+        document.querySelectorAll("#tm-stars .star-btn").forEach(b => b.onclick = () => {
+          stars = Number(b.dataset.s);
+          document.querySelectorAll("#tm-stars .star-btn").forEach(x => x.classList.toggle("on", Number(x.dataset.s) <= stars));
+        });
+        const refreshSeasonPills = () => {
+          document.querySelectorAll("#tm-seasons [data-sk]").forEach(x => x.classList.toggle("active", selSeasons.includes(x.dataset.sk)));
+          const allB = document.querySelector("#tm-seasons [data-all]");
+          if (allB) allB.classList.toggle("active", selSeasons.length === 4);
+        };
+        document.querySelector("#tm-seasons [data-all]").onclick = () => { selSeasons = [...SEASON_KEYS]; refreshSeasonPills(); };
+        document.querySelectorAll("#tm-seasons [data-sk]").forEach(b => b.onclick = () => {
+          const sk = b.dataset.sk;
+          if (selSeasons.includes(sk)) { if (selSeasons.length > 1) selSeasons = selSeasons.filter(x => x !== sk); }
+          else selSeasons.push(sk);
+          refreshSeasonPills();
+        });
+        document.querySelectorAll("#tm-assign .pill").forEach(b => b.onclick = () => {
+          assignedTo = b.dataset.a;
+          document.querySelectorAll("#tm-assign .pill").forEach(x => x.classList.toggle("active", x.dataset.a === assignedTo));
+        });
+        document.getElementById("tm-save").onclick = () => {
+          const title = document.getElementById("tm-title").value.trim();
+          if (!title) { toast("Veuillez saisir un titre."); return; }
+          const ts = nextTimestamp();
+          if (t) {
+            // Modification en place : STRICTEMENT le même id !
+            t.title = title;
+            t.desc = document.getElementById("tm-desc").value.trim();
+            t.stars = stars;
+            t.seasons = selSeasons.length ? [...selSeasons] : [...SEASON_KEYS];
+            t.frequency = document.getElementById("tm-freq").value;
+            t.priority = document.getElementById("tm-prio").checked;
+            t.assignedTo = assignedTo;
+            t.updatedAt = ts;
+          } else {
+            state.tasks.unshift({
+              id: uid("t"),
+              title,
+              desc: document.getElementById("tm-desc").value.trim(),
+              stars,
+              seasons: selSeasons.length ? [...selSeasons] : [...SEASON_KEYS],
+              frequency: document.getElementById("tm-freq").value,
+              priority: document.getElementById("tm-prio").checked,
+              assignedTo,
+              createdAt: ts,
+              updatedAt: ts
+            });
+          }
+          markDirtyAndSync(); closeSheet(); toast(t ? "Tâche modifiée ✓" : "Tâche ajoutée ✓"); renderAll();
+        };
+      }
+
+      /* Nettoyage des doublons avec tombstones */
+      function openCleanDuplicates() {
+        const seenT = new Map(), dupT = [];
+        state.tasks.forEach(t => {
+          const k = normText(t.title);
+          if (seenT.has(k)) {
+            const prev = seenT.get(k);
+            if (t.updatedAt > prev.updatedAt) { dupT.push(prev.id); seenT.set(k, t); }
+            else dupT.push(t.id);
+          } else seenT.set(k, t);
+        });
+        const seenM = new Map(), dupM = [];
+        state.members.forEach(m => {
+          const k = normText(m.name);
+          if (seenM.has(k)) {
+            const prev = seenM.get(k);
+            if (m.updatedAt > prev.updatedAt) { dupM.push(prev.id); seenM.set(k, m); }
+            else dupM.push(m.id);
+          } else seenM.set(k, m);
+        });
+        const total = dupT.length + dupM.length;
+        if (!total) { toast("Aucun doublon détecté ✓"); return; }
+
+        confirmSheet(
+          `${total} doublon(s) détecté(s)`,
+          `${dupT.length} tâche(s) et ${dupM.length} membre(s) en double. Les versions les plus récentes seront conservées et les doublons supprimés avec tombstones.`,
+          "Nettoyer maintenant",
+          false,
+          () => {
+            const ts = nextTimestamp();
+            dupT.forEach(id => { state.tombstones.tasks[id] = ts; });
+            dupM.forEach(id => { state.tombstones.members[id] = ts; });
+            state.tasks = state.tasks.filter(t => !dupT.includes(t.id));
+            state.members = state.members.filter(m => !dupM.includes(m.id));
+            markDirtyAndSync();
+            toast(`${total} doublon(s) nettoyé(s) ✓`);
+            renderAll();
+          }
+        );
+      }
+
+      /* =====================================================================
+         9. RENDUS UI
+         ===================================================================== */
+      function renderHeader() {
+        const me = getActiveMember();
+        const col = me ? me.color : "#93C5FD";
+        const dateStr = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+        document.getElementById("btn-active-member").innerHTML = `
+          <div class="avatar" style="background:${col}22; color:${col}; border-color:${col}55;">${escapeHtml(me ? initialsOf(me.name) : "?")}</div>
+          <div style="min-width:0;">
+            <div class="greeting-row">
+              <span class="greeting">${escapeHtml(me ? me.name : "Profil")}</span>
+              ${me ? `<span class="badge ${me.role === "admin" ? "b-accent" : "b-muted"}">${me.role === "admin" ? "Admin" : "Membre"}</span>` : ""}
+            </div>
+            <div class="subdate">${escapeHtml(dateStr)}</div>
+          </div>
+        `;
+        document.getElementById("btn-season").textContent = previewSeason ? `Aperçu · ${SEASON_LABELS[previewSeason]}` : SEASON_LABELS[getAutoSeason()];
+        document.getElementById("today-key-lbl").textContent = getLocalDateKey();
+      }
+
+      function renderTaskCard(t, compact = false) {
+        const done = isTaskDoneInPeriod(t);
+        const totalStars = (Number(t.stars) || 1) + (t.priority ? 1 : 0);
+        const assignee = getMember(t.assignedTo);
+        const sLabel = t.seasons.length === 4 ? "Toutes saisons" : t.seasons.map(s => SEASON_LABELS[s]).join(", ");
+
+        return `
+          <div class="task-card${t.priority ? " is-prio" : ""}${done ? " is-done" : ""}">
+            <div class="task-top">
+              <div style="min-width:0; flex:1;">
+                <div class="task-badges">
+                  <span class="badge ${t.frequency === "daily" ? "b-accent" : t.frequency === "weekly" ? "b-indigo" : t.frequency === "monthly" ? "b-muted" : "b-amber"}">${FREQ_LABELS[t.frequency]}</span>
+                  ${t.priority ? `<span class="badge b-amber">Prioritaire +1★</span>` : ""}
+                  ${done ? `<span class="badge b-success">✅ Fait${t.frequency === "weekly" ? " (sem.)" : t.frequency === "monthly" ? " (mois)" : ""}</span>` : ""}
+                </div>
+                <div class="task-title">${escapeHtml(t.title)}</div>
+                ${t.desc ? `<div class="task-note">${escapeHtml(t.desc)}</div>` : ""}
+                <div class="task-meta">
+                  <span class="stars tabular">${starsText(t.stars)}</span>
+                  <span>· ${escapeHtml(sLabel)}</span>
+                  ${assignee ? `<span>· Pour <strong>${escapeHtml(assignee.name)}</strong></span>` : ""}
+                </div>
+              </div>
+              <button class="btn ${done ? "btn-success" : "btn-primary"} btn-xs" data-toggle="${escapeHtml(t.id)}">${done ? "Décocher" : `Valider (+${totalStars}★)`}</button>
+            </div>
+            ${!compact ? `
+              <div class="task-foot">
+                <span style="font-size:11.5px; color:var(--text-dim);">${isTaskInSeason(t) ? "En saison" : "Hors saison"}</span>
+                <div style="display:flex; gap:6px;">
+                  <button class="btn btn-elev btn-xs" data-edit="${escapeHtml(t.id)}">Modifier</button>
+                  <button class="btn btn-danger btn-xs" data-del="${escapeHtml(t.id)}">Supprimer</button>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }
+
+      function bindTaskCards(root) {
+        root.querySelectorAll("[data-toggle]").forEach(b => b.onclick = () => toggleTaskCompletion(b.dataset.toggle));
+        root.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => requireCanEditTask("modifier une tâche", () => openTaskModal(b.dataset.edit)));
+        root.querySelectorAll("[data-del]").forEach(b => b.onclick = () => requireCanEditTask("supprimer une tâche", () => deleteTask(b.dataset.del)));
+      }
+
+      function renderToday() {
+        const me = getActiveMember();
+        const today = getLocalDateKey();
+        const st = me ? getMemberDayStatus(me.id, today) : { doneCount: 0, stars: 0, excuse: null, ok: false };
+        const badge = document.getElementById("hero-badge");
+        const title = document.getElementById("hero-title");
+        const sub = document.getElementById("hero-sub");
+
+        if (st.doneCount > 0) {
+          badge.className = "badge b-success"; badge.textContent = "✅ Fait";
+          title.textContent = `Bravo ${me.name} ! (+${st.stars} ★)`;
+          sub.textContent = `${st.doneCount} tâche(s) validée(s) aujourd'hui.`;
+        } else if (st.excuse) {
+          badge.className = "badge b-amber"; badge.textContent = "📝 Excusé";
+          title.textContent = "Excuse enregistrée";
+          sub.textContent = `Motif : ${st.excuse.reason}`;
+        } else {
+          badge.className = "badge b-danger"; badge.textContent = "⏳ En attente";
+          title.textContent = "1 tâche min. ou excuse valable";
+          sub.textContent = "Validez au moins une tâche aujourd'hui pour garder votre série.";
+        }
+
+        const okCount = state.members.filter(m => getMemberDayStatus(m.id, today).ok).length;
+        document.getElementById("kpi-fam").textContent = `${okCount}/${state.members.length}`;
+        document.getElementById("kpi-stars").textContent = `${me ? getMemberStats(me.id, "week").stars : 0} ★`;
+        document.getElementById("kpi-streak").textContent = `${me ? getMemberStreak(me.id) : 0} j`;
+
+        document.getElementById("fam-status-list").innerHTML = state.members.map(m => {
+          const ms = getMemberDayStatus(m.id, today);
+          const right = ms.doneCount > 0
+            ? `<span class="badge b-success">✅ Fait (+${ms.stars}★)</span>`
+            : ms.excuse
+              ? `<span class="badge b-amber">📝 ${escapeHtml(ms.excuse.reason)}</span>`
+              : `<span class="badge b-muted">⏳ En attente</span>`;
+          return `
+            <div class="member-status-row">
+              <div style="display:flex; align-items:center; gap:9px;">
+                <div class="avatar avatar-sm" style="background:${m.color}22; color:${m.color}; border-color:${m.color}55;">${escapeHtml(initialsOf(m.name))}</div>
+                <strong>${escapeHtml(m.name)}</strong>
+              </div>
+              ${right}
+            </div>
+          `;
+        }).join("");
+
+        const list = state.tasks
+          .filter(t => isTaskInSeason(t) && !isTaskDoneInPeriod(t, today))
+          .sort((a, b) => (b.priority - a.priority) || (b.stars - a.stars) || a.title.localeCompare(b.title))
+          .slice(0, 5);
+        const box = document.getElementById("today-tasks");
+        box.innerHTML = list.length ? list.map(t => renderTaskCard(t, true)).join("") : `<div class="card empty">Toutes les tâches en saison sont faites !</div>`;
+        bindTaskCards(box);
+      }
+
+      function renderTasks() {
+        const sPills = [{ k: "todo", l: "À faire" }, { k: "done", l: "Faites" }, { k: "all", l: "Toutes" }];
+        const fEl = document.getElementById("filter-status");
+        fEl.innerHTML = sPills.map(p => `<button class="pill ${taskFilterStatus === p.k ? "active" : ""}" data-s="${p.k}">${p.l}</button>`).join("");
+        fEl.querySelectorAll(".pill").forEach(b => b.onclick = () => { taskFilterStatus = b.dataset.s; renderTasks(); });
+
+        const frPills = [
+          { k: "all", l: "Toutes" }, { k: "daily", l: "Quotidienne" },
+          { k: "weekly", l: "Hebdo" }, { k: "monthly", l: "Mensuelle" },
+          { k: "once", l: "Unique" }, { k: "prio", l: "Prioritaires" }
+        ];
+        const frEl = document.getElementById("filter-freq");
+        frEl.innerHTML = frPills.map(p => `<button class="pill ${taskFilterFreq === p.k ? "active" : ""}" data-f="${p.k}">${p.l}</button>`).join("");
+        frEl.querySelectorAll(".pill").forEach(b => b.onclick = () => { taskFilterFreq = b.dataset.f; renderTasks(); });
+
+        const q = normText(taskSearch);
+        const list = state.tasks.filter(t => {
+          if (!isTaskInSeason(t)) return false;
+          if (q && !normText(t.title).includes(q) && !normText(t.desc).includes(q)) return false;
+          const done = isTaskDoneInPeriod(t);
+          if (taskFilterStatus === "todo" && done) return false;
+          if (taskFilterStatus === "done" && !done) return false;
+          if (taskFilterFreq === "prio") return t.priority;
+          if (taskFilterFreq !== "all" && t.frequency !== taskFilterFreq) return false;
+          return true;
+        }).sort((a, b) => {
+          const da = isTaskDoneInPeriod(a), db = isTaskDoneInPeriod(b);
+          if (da !== db) return da ? 1 : -1;
+          if (a.priority !== b.priority) return b.priority - a.priority;
+          return (b.stars - a.stars) || a.title.localeCompare(b.title);
+        });
+
+        const box = document.getElementById("tasks-list");
+        box.innerHTML = list.length ? list.map(t => renderTaskCard(t, false)).join("") : `<div class="card empty">Aucune tâche pour ce filtre.</div>`;
+        bindTaskCards(box);
+      }
+
+      function renderRanking() {
+        const rows = state.members.map(m => ({ m, ...getMemberStats(m.id, rkPeriod) }))
+          .sort((a, b) => b.stars - a.stars || b.tasks - a.tasks);
+
+        const order = [rows[1], rows[0], rows[2]].filter(Boolean);
+        document.getElementById("rk-podium").innerHTML = order.map(r => {
+          const rank = rows.indexOf(r) + 1;
+          return `
+            <div class="pod ${rank === 1 ? "first" : ""}">
+              <div class="pod-rank">#${rank}</div>
+              <div class="avatar avatar-lg" style="margin:0 auto; background:${r.m.color}22; color:${r.m.color}; border-color:${r.m.color}55;">${escapeHtml(initialsOf(r.m.name))}</div>
+              <div class="pod-name">${escapeHtml(r.m.name)}</div>
+              <div class="pod-stars tabular">${r.stars} ★</div>
+              <div class="pod-sub">${r.tasks} tâche(s)</div>
+            </div>
+          `;
+        }).join("");
+
+        const maxS = Math.max(1, ...rows.map(r => r.stars));
+        document.getElementById("rk-chart").innerHTML = rows.map(r => `
+          <div class="bar-col">
+            <div class="bar-track">
+              <div class="bar-fill" style="height:${Math.max(8, Math.round((r.stars / maxS) * 100))}%;"><span class="bar-val tabular">${r.stars}★</span></div>
+            </div>
+            <div class="bar-name">${escapeHtml(r.m.name)}</div>
+          </div>
+        `).join("");
+
+        document.getElementById("rk-tbody").innerHTML = rows.map(r => `
+          <tr>
+            <td><strong>${escapeHtml(r.m.name)}</strong></td>
+            <td style="text-align:center; color:var(--amber); font-weight:800;" class="tabular">${r.stars}</td>
+            <td style="text-align:center;" class="tabular">${r.tasks}</td>
+            <td style="text-align:center;" class="tabular">${r.streak} j</td>
+            <td style="text-align:right;" class="tabular">${r.excuses}</td>
+          </tr>
+        `).join("");
+      }
+
+      function renderSettings() {
+        const box = document.getElementById("set-members");
+        box.innerHTML = state.members.map(m => `
+          <div class="row">
+            <div style="display:flex; align-items:center; gap:9px;">
+              <div class="avatar avatar-sm" style="background:${m.color}22; color:${m.color}; border-color:${m.color}55;">${escapeHtml(initialsOf(m.name))}</div>
+              <div>
+                <strong>${escapeHtml(m.name)}</strong>
+                <div><span class="badge ${m.role === "admin" ? "b-accent" : "b-muted"}">${m.role === "admin" ? "Admin" : "Membre"}</span></div>
+              </div>
+            </div>
+            <div style="display:flex; gap:5px;">
+              <button class="btn btn-elev btn-xs" data-mrole="${escapeHtml(m.id)}">${m.role === "admin" ? "→ Membre" : "→ Admin"}</button>
+              <button class="btn btn-danger btn-xs" data-mdel="${escapeHtml(m.id)}">✕</button>
+            </div>
+          </div>
+        `).join("");
+        box.querySelectorAll("[data-mrole]").forEach(b => b.onclick = () => requireAdmin("changer un rôle", () => {
+          const m = getMember(b.dataset.mrole);
+          if (!m) return;
+          if (m.role === "admin" && state.members.filter(x => x.role === "admin").length <= 1) { toast("Gardez au moins 1 Admin."); return; }
+          m.role = m.role === "admin" ? "member" : "admin";
+          m.updatedAt = nextTimestamp();
+          markDirtyAndSync(); renderAll();
+        }));
+        box.querySelectorAll("[data-mdel]").forEach(b => b.onclick = () => requireAdmin("supprimer un membre", () => deleteMember(b.dataset.mdel)));
+
+        document.getElementById("chk-allow-member-edit").checked = state.settings.allowMemberEdit !== false;
+        document.getElementById("gh-owner").value = ghCfg.owner || "";
+        document.getElementById("gh-repo").value = ghCfg.repo || "fom-data";
+        document.getElementById("gh-branch").value = ghCfg.branch || "main";
+        document.getElementById("gh-token").value = ghCfg.token || "";
+      }
+
+      function renderAll() { renderHeader(); renderToday(); renderTasks(); renderRanking(); renderSettings(); }
+
+      /* Navigation */
+      function showView(name) {
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.getElementById(`view-${name}`).classList.add("active");
+        document.querySelector(`.nav-btn[data-nav="${name}"]`).classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      document.querySelectorAll("[data-nav]").forEach(b => b.onclick = () => showView(b.dataset.nav));
+
+      /* Événements globaux */
+      document.getElementById("btn-active-member").onclick = openMemberPicker;
+      document.getElementById("btn-refresh").onclick = () => isGhConfigured() ? pullFromGitHub(false) : toast("Configurez GitHub dans Réglages.");
+      document.getElementById("btn-season").onclick = () => {
+        const order = [null, ...SEASON_KEYS];
+        previewSeason = order[(order.indexOf(previewSeason) + 1) % order.length];
+        renderAll();
+      };
+      document.getElementById("btn-go-tasks").onclick = () => showView("tasks");
+      document.getElementById("btn-open-excuse").onclick = openExcuseModal;
+      document.getElementById("btn-new-task").onclick = () => requireCanEditTask("ajouter une tâche", () => openTaskModal(null));
+      document.getElementById("task-search").oninput = (e) => { taskSearch = e.target.value; renderTasks(); };
+
+      document.querySelectorAll("#rk-period .seg-btn").forEach(b => b.onclick = () => {
+        rkPeriod = b.dataset.p;
+        document.querySelectorAll("#rk-period .seg-btn").forEach(x => x.classList.remove("active"));
+        b.classList.add("active"); renderRanking();
+      });
+
+      document.getElementById("btn-add-member").onclick = () => requireAdmin("ajouter un membre", () => {
+        const name = document.getElementById("new-member-name").value.trim();
+        if (!name) return;
+        const role = document.getElementById("new-member-role").value;
+        state.members.push({ id: uid("m"), name, role, color: MEMBER_COLORS[state.members.length % MEMBER_COLORS.length], updatedAt: nextTimestamp() });
+        document.getElementById("new-member-name").value = "";
+        markDirtyAndSync(); toast(`${name} ajouté.`); renderAll();
+      });
+
+      document.getElementById("chk-allow-member-edit").onchange = (e) => {
+        const want = e.target.checked;
+        if (!isActiveAdmin()) {
+          e.target.checked = !want;
+          requireAdmin("changer ce droit", () => {
+            state.settings.allowMemberEdit = want;
+            state.settingsMeta.allowMemberEdit = nextTimestamp();
+            markDirtyAndSync(); renderSettings();
+          });
+          return;
+        }
+        state.settings.allowMemberEdit = want;
+        state.settingsMeta.allowMemberEdit = nextTimestamp();
+        markDirtyAndSync(); toast("Droit mis à jour.");
+      };
+
+      document.getElementById("btn-save-pin").onclick = () => requireAdmin("modifier le PIN Admin", async () => {
+        const raw = document.getElementById("admin-pin-input").value.trim();
+        state.settings.adminPin = raw ? await sha256Hex(raw) : "";
+        state.settingsMeta.adminPin = nextTimestamp();
+        document.getElementById("admin-pin-input").value = "";
+        markDirtyAndSync();
+        toast(raw ? "Code PIN Admin enregistré (SHA-256)." : "Code PIN désactivé.");
+      });
+
+      document.getElementById("btn-toggle-token").onclick = () => {
+        const inp = document.getElementById("gh-token");
+        inp.type = inp.type === "password" ? "text" : "password";
+      };
+
+      function readGhInputs() {
+        ghCfg = {
+          owner: document.getElementById("gh-owner").value.trim(),
+          repo: document.getElementById("gh-repo").value.trim() || "fom-data",
+          branch: document.getElementById("gh-branch").value.trim() || "main",
+          token: document.getElementById("gh-token").value.trim()
+        };
+        saveGhCfg();
+      }
+      document.getElementById("btn-gh-connect").onclick = async () => {
+        readGhInputs();
+        if (!isGhConfigured()) { toast("Renseignez owner, repo et token."); return; }
+        await pullFromGitHub(false);
+      };
+      document.getElementById("btn-gh-refresh").onclick = () => pullFromGitHub(false);
+
+      document.getElementById("btn-gen-invite-link").onclick = async () => {
+        readGhInputs();
+        const pass = document.getElementById("gh-invite-pass").value.trim();
+        if (!pass || !isGhConfigured()) { toast("Renseignez GitHub et un mot de passe."); return; }
+        copyText(`${location.origin}${location.pathname}#invite=${encodeURIComponent(await encryptInvite(pass))}`);
+        toast("Lien #invite=... copié !");
+      };
+      document.getElementById("btn-gen-invite-code").onclick = async () => {
+        readGhInputs();
+        const pass = document.getElementById("gh-invite-pass").value.trim();
+        if (!pass || !isGhConfigured()) { toast("Renseignez GitHub et un mot de passe."); return; }
+        copyText("FOM-INVITE:" + await encryptInvite(pass));
+        toast("Code FOM-INVITE copié !");
+      };
+      document.getElementById("btn-join-family").onclick = async () => {
+        const code = document.getElementById("join-code").value.trim();
+        const pass = document.getElementById("join-pass").value.trim();
+        if (!code || !pass) { toast("Collez le code et le mot de passe."); return; }
+        try {
+          ghCfg = await decryptInvite(code, pass);
+          saveGhCfg(); toast("Connecté à la famille ✓");
+          await pullFromGitHub(false);
+        } catch { toast("Code ou mot de passe incorrect."); }
+      };
+
+      document.getElementById("btn-clean-dupes").onclick = openCleanDuplicates;
+      document.getElementById("btn-force-push").onclick = () => confirmSheet(
+        "Forcer ma version vers GitHub ?",
+        "L'état actuellement affiché sur cet appareil remplacera fom-data.json sur GitHub.",
+        "⬆️ Forcer l'envoi", false, () => forcePushExact()
+      );
+      document.getElementById("btn-force-pull").onclick = () => confirmSheet(
+        "Recharger exactement GitHub ?",
+        "Votre état local sera remplacé sans fusion par le contenu exact de fom-data.json sur GitHub.",
+        "⬇️ Recharger", true, () => forceReloadExact()
+      );
+
+      document.getElementById("btn-export-json").onclick = () => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+        a.download = `fom-sauvegarde-${getLocalDateKey()}.json`;
+        a.click(); URL.revokeObjectURL(a.href); toast("JSON exporté.");
+      };
+      document.getElementById("btn-import-json").onclick = () => document.getElementById("file-import").click();
+      document.getElementById("file-import").onchange = (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            state = normalizeData(JSON.parse(r.result));
+            markDirtyAndSync(); toast("JSON importé ✓"); renderAll();
+          } catch { toast("Fichier JSON invalide."); }
+        };
+        r.readAsText(f); e.target.value = "";
+      };
+
+      document.querySelectorAll("#guide-tabs .seg-btn").forEach(b => b.onclick = () => {
+        const g = b.dataset.g;
+        document.querySelectorAll("#guide-tabs .seg-btn").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        document.getElementById("guide-ios").style.display = g === "ios" ? "block" : "none";
+        document.getElementById("guide-android").style.display = g === "android" ? "block" : "none";
+      });
+
+      /* Polling auto (45 s, uniquement si visible, jamais si dirty/pushing/cooldown) */
+      setInterval(() => {
+        if (isGhConfigured() && document.visibilityState === "visible") pullFromGitHub(true);
+      }, 45000);
+
+      /* Démarrage + auto-détection #invite=... */
+      renderAll();
+      if (location.hash.startsWith("#invite=")) {
+        const hashVal = location.hash;
+        openSheet(`
+          <div class="sheet-head"><h3 class="sheet-title">Rejoindre FOM</h3><button class="btn btn-elev btn-sm" id="sh-c">Fermer</button></div>
+          <p style="font-size:13px; color:var(--text-sec); margin:0 0 12px;">Saisissez le mot de passe familial pour activer la synchronisation GitHub.</p>
+          <div class="field"><input id="inv-p" class="input" type="password" placeholder="Mot de passe familial..." /></div>
+          <button id="inv-go" class="btn btn-primary btn-block">Déchiffrer & Connecter</button>
+        `);
+        document.getElementById("sh-c").onclick = closeSheet;
+        document.getElementById("inv-go").onclick = async () => {
+          try {
+            ghCfg = await decryptInvite(hashVal, document.getElementById("inv-p").value.trim());
+            saveGhCfg(); history.replaceState(null, "", location.pathname);
+            closeSheet(); toast("Invitation activée ✓");
+            await pullFromGitHub(false);
+          } catch { toast("Mot de passe incorrect."); }
+        };
+      } else if (isGhConfigured()) {
+        pullFromGitHub(true);
+      }
+    })();
+  </script>
+</body>
+</html>
